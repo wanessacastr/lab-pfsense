@@ -254,10 +254,16 @@ build_kira() {
   git clone --depth 1 "$KIRA_REPO" "$KIRA_DIR" || return 1
   cd "$KIRA_DIR" || return 1
   npm ci || npm install || return 1
-  if ! grep -q '"react-native-web"' package.json; then
-    CI=1 npx --yes expo install react-dom react-native-web @expo/metro-runtime || return 1
+  if grep -q '"vite"' package.json; then
+    info "Projeto Vite detectado: npm run build"
+    npm run build || return 1
+  else
+    info "Projeto Expo detectado: expo export --platform web"
+    if ! grep -q '"react-native-web"' package.json; then
+      CI=1 npx --yes expo install react-dom react-native-web @expo/metro-runtime || return 1
+    fi
+    CI=1 npx --yes expo export --platform web --output-dir dist || return 1
   fi
-  CI=1 npx --yes expo export --platform web --output-dir dist || return 1
   [ -f dist/index.html ] || return 1
   rm -rf /var/www/kira/* && cp -r dist/. /var/www/kira/
 }
